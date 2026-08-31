@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+
+  doctor        Doctor?
+  patient       Patient?
+  notifications Notification[]
+}
+
+model Doctor {
+  id             Int     @id @default(autoincrement())
+  specialization String?
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+
+  appointments   Appointment[]
+  availability   Availability[]
+  medicalRecords MedicalRecord[]
+}
+
+model Patient {
+  id          Int     @id @default(autoincrement())
+  dateOfBirth String?
+  phone       String?
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+
+  appointments   Appointment[]
+  medicalRecords MedicalRecord[]
+}
+
+model Appointment {
+  id     Int      @id @default(autoincrement())
+  date   DateTime
+  status String
+  notes  String?
+
+  doctorId  Int
+  patientId Int
+
+  doctor  Doctor  @relation(fields: [doctorId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  medicalRecord MedicalRecord?
+}
+
+model Availability {
+  id        Int    @id @default(autoincrement())
+  day       String
+  startTime String
+  endTime   String
+
+  doctorId Int
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+
+  @@unique([doctorId, day])
+}
+
+model MedicalRecord {
+  id           Int      @id @default(autoincrement())
+  diagnosis    String
+  notes        String?
+  prescription String?
+  createdAt    DateTime @default(now())
+
+  doctorId      Int
+  patientId     Int
+  appointmentId Int @unique
+
+  doctor      Doctor      @relation(fields: [doctorId], references: [id])
+  patient     Patient     @relation(fields: [patientId], references: [id])
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}

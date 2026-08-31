@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Generated Prisma files
+backend/src/generated/prisma/
+
+# Local/editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.swp
+
+# AI/development tool configuration
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+backend/skills-lock.json
